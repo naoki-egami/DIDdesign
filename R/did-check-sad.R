@@ -10,14 +10,15 @@ did_check_sad <- function(formula, data, id_subject, id_time, option) {
   ## --------------------------------------
   dat_panel <- as_tibble(data) %>%
     rename(id_subject = !!sym(id_subject), id_time = !!sym(id_time)) %>%
-    mutate(id_time = as.numeric(as.factor(id_time))) %>%
+    mutate(id_time = as.numeric(as.factor(id_time)),
+    			 id_subject = as.numeric(as.factor(id_subject))) %>%
     arrange(id_subject, id_time)
 
   is_panel <- TRUE
   var_cluster <- option$id_cluster
   if (is.null(var_cluster) && isTRUE(is_panel)) {
     var_cluster <- "id_unit"
-    option$var_cluster_pre <- id_subject
+    option$var_cluster_pre <- "id_subject"
   }
 
   ## extract variable informations
@@ -121,7 +122,7 @@ did_sad_placebo <- function(
 
     ## fit placebo regression
     tmp <- did_std_placebo(
-      formula$fm_did[[1]], dat_did, 
+      formula$fm_did[[1]], dat_did,
       option$lag, skip_standardize, show_warning
     )
     est_did[[i]][seq_along(option$lag) %in% as.numeric(names(tmp$est))] <- tmp$est
